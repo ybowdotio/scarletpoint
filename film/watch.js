@@ -4,6 +4,10 @@
   const share = document.querySelector('#share');
   const notice = document.querySelector('#notice');
 
+  if (matchMedia('(max-width:600px) and (orientation:portrait)').matches) {
+    video.poster = '/film/poster-portrait.webp';
+  }
+
   function seek() {
     const raw = new URL(location.href).searchParams.get('t');
     const time = Number(raw);

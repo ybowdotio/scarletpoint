@@ -1,9 +1,15 @@
-import {marked} from 'marked';
-import sanitize from 'sanitize-html';
+import MarkdownIt from 'markdown-it';
 import {SUPABASE_URL, SUPABASE_ANON_KEY} from '../../site/public-blog.mjs';
 import {root, pages, esc, layout, author, byline, related, scripture, physics} from '../../site/layout.mjs';
 
 export const config = {path:['/blog', '/blog/*', '/blog.html', '/sitemap.xml']};
+// Keep raw markup inert, including within Markdown. Reserve h1 for the title.
+const md = new MarkdownIt({html:false});
+md.core.ruler.push('article-headings', state => {
+  for (const token of state.tokens) {
+    if (token.tag==='h1') token.tag='h2';
+  }
+});
 const validSlug = value => typeof value==='string' && /^[a-z0-9][a-z0-9_-]{0,159}$/i.test(value);
 const pathFor = slug => '/blog/'+slug+'/';
 const notes = new Map([
@@ -63,12 +69,7 @@ function article(post) {
   const description = note?.description || post.preview_text || post.title+' by '+writer(post).name;
   const entity = {'@type':'BlogPosting',headline:post.title,description,author:writer(post),
     datePublished:post.created_at,mainEntityOfPage:root+path,url:root+path};
-  const body = sanitize(marked.parse(post.content||''),{
-    allowedTags:[...sanitize.defaults.allowedTags,'img'],
-    allowedAttributes:{a:['href','title'],img:['src','alt','width','height']},
-    allowedSchemes:['http','https','mailto'],allowProtocolRelative:false,
-    transformTags:{h1:'h2'}
-  });
+  const body = md.render(post.content || '');
   return layout({path,title:post.title+' | Scarlet Point',description,entity},`
     <article><p class="kicker"><a href="/blog/">Essays</a></p>
     <h1>${esc(post.title)}</h1>

@@ -77,10 +77,11 @@ test('old article links redirect, unknown slugs return real errors',async t=>{
 });
 test('untrusted titles, Markdown and slugs stay out of executable markup',async t=>{
   useFeed(t,[{...fixtures[0],title:'</script><script>bad()</script>',
-    content:'<script>unsafe()</script><img src="javascript:bad" onerror="oops()">'},{slug:'unsafe?x'}]);
+    content:'<script>unsafe()</script><img src="javascript:bad" onerror="oops()">\n[link](javascript:bad)'},{slug:'unsafe?x'}]);
   const html=await (await get('/blog/the-cosmic-lamb/')).text();
   checkPage(html,'/blog/the-cosmic-lamb/');
-  assert.doesNotMatch(html,/<script>|onerror=|javascript:bad/i);
+  assert.doesNotMatch(html,/<script>|<img[^>]+onerror=|href="javascript:/i);
+  assert.match(html,/&lt;script&gt;unsafe/);
   assert.doesNotMatch(await (await get('/sitemap.xml')).text(),/unsafe/);
 });
 test('a feed outage is temporary, never a false empty result',async t=>{

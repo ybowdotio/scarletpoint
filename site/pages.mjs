@@ -9,17 +9,17 @@ const film = {
 const video = {
   '@type':'VideoObject','@id':root+'/film/#video',name:film.title,description:film.description,
   creator:author,uploadDate:'2026-12-23',duration:'PT1M32S',inLanguage:'en',
-  thumbnailUrl:root+'/film/galaxy.webp',contentUrl:root+'/film/scarlet-point.mp4',
+  thumbnailUrl:root+'/film/poster.webp',contentUrl:root+'/film/scarlet-point.mp4',
   hasPart:chapters.map(([startOffset,name],i)=>({
     '@type':'Clip',name,startOffset,endOffset:chapters[i+1]?.[0] ?? 92,url:root+'/film/?t='+startOffset
   }))
 };
 function watch(transcript) {
-  return layout({...film,entity:video},`
-    <header><p class="kicker">Scarlet Point &nbsp; · &nbsp; A film by ${byline} &nbsp; · &nbsp; 1:32</p>
+  return layout({...film,image:'/film/poster.webp',entity:video},`
+    <header><p class="kicker">A film by ${byline} &nbsp; · &nbsp; 1:32</p>
       <h1>Dawn of Creation to Final Resurrection</h1></header>
     <div id="watch-player">
-      <video controls playsinline preload="none" poster="/film/galaxy.webp" aria-label="Scarlet Point film">
+      <video controls playsinline preload="none" poster="/film/poster.webp" aria-label="Scarlet Point film">
         <source media="(max-width:600px) and (orientation:portrait)" src="/film/scarlet-point-portrait.mp4" type="video/mp4">
         <source src="/film/scarlet-point.mp4" type="video/mp4">
         <a href="/film/scarlet-point.mp4">Open the film</a>
@@ -28,7 +28,7 @@ function watch(transcript) {
         <button class="cta" type="button" id="fullscreen" hidden>Play full screen</button>
         <a href="#transcript">Transcript</a>
         <button type="button" id="share" hidden>Share film</button>
-        <a href="/film/scarlet-point.mp4">MP4</a>
+        <a href="/film/scarlet-point.mp4" download>Download MP4</a>
       </div>
       <div role="status" id="notice" class="credit text-center"></div>
     </div>
