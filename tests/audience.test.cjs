@@ -4,11 +4,12 @@ const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 const {randomUUID}=require('node:crypto');
 const code=readFileSync(require.resolve('../audience.js'),'utf8');
-function page({storage=new Map(),clock={ms:4000},opt={},host='scarletpoint.com',visible=true}={}){
+function page({storage=new Map(),clock={ms:4000},opt={},host='scarletpoint.com',visible=true,pathname='/',referrer='',search='',watch=false}={}){
   const window=new EventTarget(),document=new EventTarget(),video=new EventTarget(),player=new EventTarget();
   const events=[];
   Object.assign(video,{currentTime:0,playbackRate:1,paused:false});
-  document.querySelector=q=>q==='#film-player'?player:null;
+  document.querySelector=q=>q===(watch?'#watch-player':'#film-player')?player:null;
+  document.referrer=referrer;
   document.createElement=()=>({});
   document.head={append(){}};
   document.visibilityState=visible?'visible':'hidden';
@@ -19,11 +20,13 @@ function page({storage=new Map(),clock={ms:4000},opt={},host='scarletpoint.com',
     const body=JSON.parse(options.body);
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'no-referrer');
-    assert.deepEqual(Object.keys(body).sort(),['browser','ended','furthest','id','kind','watched']);
+    assert.deepEqual(Object.keys(body).sort(),body.kind==='visit' ?
+      ['browser','ended','furthest','id','kind','landing','referral','watched'] :
+      ['browser','ended','furthest','id','kind','watched']);
     events.push(body);
     return Promise.resolve({ok:true});
   };
-  vm.runInNewContext(code,{window,document,navigator:opt,localStorage,location:{hostname:host},
+  vm.runInNewContext(code,{window,document,navigator:opt,localStorage,URL,URLSearchParams,location:{hostname:host,pathname,search},
     Date:class extends Date {static now(){return clock.ms}},performance:{now:()=>clock.ms},fetch,crypto:window.crypto});
   function emit(type,target=video){target.dispatchEvent(new Event(type))}
   function advance(to){clock.ms+=1000*Math.abs(to-video.currentTime);video.currentTime=to;emit('timeupdate')}
@@ -73,4 +76,18 @@ test('background pages wait for visibility, private settings and previews skip r
   for(const cfg of [{storage:new Map([['scarlet-no-stats','yes']])},{opt:{globalPrivacyControl:true}},{opt:{doNotTrack:'1'}},{host:'localhost'}]){
     const s=page(cfg);s.emit('playing');s.advance(91);assert.equal(s.events.length,0);
   }
+});
+
+test('entry attribution keeps categories only, including dedicated film playback',()=>{
+  const p=page({watch:true,pathname:'/film/',referrer:'https://chatgpt.com/c/private'});
+  assert.equal(p.events[0].landing,'Film');
+  assert.equal(p.events[0].referral,'AI assistant');
+  p.emit('playing');p.advance(4);p.emit('pause');
+  assert.equal(p.events.at(-1).watched,40);
+  assert.equal(page({pathname:'/blog/an-essay/',referrer:'https://www.google.com/search?q=private'}).events[0].landing,'Essay');
+  assert.equal(page({referrer:'https://www.google.com/search?q=private'}).events[0].referral,'Search');
+  assert.equal(page({search:'?utm_source=chatgpt.com&token=private'}).events[0].referral,'AI assistant');
+  assert.equal(page({referrer:'https://notchatgpt.com/'}).events[0].referral,'Other referral');
+  assert.equal(page().events[0].referral,'Direct or unknown');
+  assert.ok(!JSON.stringify(p.events).includes('private'));
 });

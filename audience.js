@@ -56,6 +56,26 @@
   // Share one visit across pages and tabs. Only a break in activity starts another.
   let lastTouch = -Infinity;
   let sentVisit;
+  // Classify on this device. Never send URLs, titles, search queries or a referrer string.
+  function entry() {
+    const path = location.pathname || '/';
+    const pages = new Map([['/','Home'],['/film/','Film'],['/hypothesis/','Hypothesis'],
+      ['/blog/','Blog'],['/jailbreaking-christ/','Book'],['/author/','Author']]);
+    const landing = pages.get(path) || (path.startsWith('/blog/') ? 'Essay' : 'Other');
+    let referral = 'Direct or unknown';
+    try {
+      const host = document.referrer ? new URL(document.referrer).hostname : '';
+      const from = domain => host === domain || host.endsWith('.'+domain);
+      const via = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+      if (['chatgpt.com','chatgpt','perplexity','claude.ai'].includes(via) ||
+          ['chatgpt.com','chat.openai.com','perplexity.ai','claude.ai','gemini.google.com',
+           'copilot.microsoft.com','grok.com'].some(from)) referral = 'AI assistant';
+      else if (['google.com','bing.com','duckduckgo.com','search.yahoo.com','ecosia.org',
+                'search.brave.com'].some(from) || /^(www[.])?google[.](co[.])?[a-z]{2}$/.test(host)) referral = 'Search';
+      else if (host && !from('scarletpoint.com')) referral = 'Other referral';
+    } catch {}
+    return {landing,referral};
+  }
   function visit() {
     if (disabled) return;
     const now = Date.now();
@@ -72,7 +92,7 @@
     if (sentVisit !== state.visit) {
       const id = state.visit;
       sentVisit = id;
-      send({kind:'visit', browser:state.browser, id, watched:0, furthest:0, ended:false})
+      send({kind:'visit', browser:state.browser, id, ...entry(), watched:0, furthest:0, ended:false})
         .then(ok => { if (!ok && sentVisit === id) sentVisit = undefined; });
     }
     return state.browser;
@@ -86,7 +106,7 @@
   }
   document.addEventListener('visibilitychange', touch);
 
-  const player = document.querySelector('#film-player');
+  const player = document.querySelector('#film-player') || document.querySelector('#watch-player');
   const video = player?.querySelector('video');
   if (!video) return;
 

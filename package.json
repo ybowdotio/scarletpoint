@@ -4,7 +4,16 @@
   "type": "module",
   "dependencies": {
     "@supabase/supabase-js": "^2.42.5",
+    "marked": "17.0.6",
     "node-fetch": "^3.3.2",
-    "openai": "^4.0.0"
+    "openai": "^4.0.0",
+    "sanitize-html": "2.19.0"
+  },
+  "scripts": {
+    "build": "node site/build.mjs && tailwindcss -i site/base.css -o dist/site.css --minify",
+    "test": "node --test tests/*.test.cjs tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
   }
 }
