@@ -1,0 +1,3 @@
+[functions.scarlet-audience]
+# Visitor writes are public. Reading reports requires a separate key in the handler.
+verify_jwt = false

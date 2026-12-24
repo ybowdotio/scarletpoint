@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://mopzucjxlkjjonpbvhft.supabase.co; base-uri 'none'; form-action 'none'">
+  <title>Scarlet Point · Audience</title>
+  <link rel="stylesheet" href="report.css">
+  <script defer src="report.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="star" aria-hidden="true">✦</span> Scarlet Point</div>
+    <button type="button" id="lock" hidden>Lock report</button>
+  </header>
+  <main>
+    <form id="access">
+      <div class="eyebrow">Private report</div>
+      <h1>Your audience</h1>
+      <p>See how often visitors return to Scarlet Point and how much of the film they watch.</p>
+      <label for="key">Report access key</label>
+      <input id="key" type="password" autocomplete="off" required spellcheck="false">
+      <button class="primary">Open report</button>
+    </form>
+    <p role="status" id="status"></p>
+    <div id="dashboard" hidden>
+      <div class="toolbar">
+        <div><h1>Audience</h1><div id="updated"></div></div>
+        <div class="actions">
+          <select id="range" aria-label="Reporting period">
+            <option value="1">Today</option><option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option>
+          </select>
+          <button id="refresh">Refresh</button>
+        </div>
+      </div>
+      <div class="pair" id="totals"></div>
+      <section>
+        <div class="row"><h2>How much they watched</h2><small>92-second film</small></div>
+        <p id="depth"></p>
+        <div id="coverage"></div>
+        <p class="note">Each part of the film counts once per play. A finish means the player reached the end and at least 98% was watched.</p>
+      </section>
+      <section>
+        <h2>Recent plays</h2>
+        <p>Watched shows how much of the film played, counting each scene once. Furthest shows the latest point played, including after a skip.</p>
+        <div id="recent"></div>
+      </section>
+      <section>
+        <h2>Daily activity</h2>
+        <p>Visits and starts by day in US Central time. Dates without activity are omitted.</p>
+        <div id="daily"></div>
+      </section>
+      <details>
+        <summary>How to read the numbers</summary>
+        <p>A visitor is one browser with a random ID. A new visit starts after 30 minutes of inactivity. A returning visitor has at least one repeat visit during this period, even if the first visit was earlier.</p>
+        <p>A play starts when the film plays. Pausing, seeking and resuming stay in the same play. Replaying after the end or reopening the player starts another. Repeat plays include all later plays by the same browser, even in the same visit.</p>
+        <p>Counts begin when this report went live. The browser ID expires after 180 days. Clearing storage or changing browsers can count someone again. Opt-outs, blockers, direct MP4 links and some interrupted sessions can leave gaps. This report is independent of Google Analytics.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
