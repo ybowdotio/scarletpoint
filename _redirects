@@ -1,2 +1,10 @@
+https://scarletpoint.netlify.app/* https://scarletpoint.com/:splat 301!
+/index.html / 301!
+/blog-index.html /blog/ 301!
+/blog-index /blog/ 301!
+/videos.html /film/ 301!
+/videos /film/ 301!
+/Water%20Cooled%20Silicon%27s%20Take%20on%20JBC.pdf /JBC_Analysis_WCS.pdf 301!
+/Water%20Cooled%20Silicon's%20Take%20on%20JBC.pdf /JBC_Analysis_WCS.pdf 301!
 /supabase/* /index.html 404!
 /tests/* /index.html 404!

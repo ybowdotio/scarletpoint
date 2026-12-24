@@ -78,6 +78,30 @@ Deno.serve(async (req) => {
       watched < 0 || furthest < watched || furthest > 920 ||
       (kind === "visit" && (watched || furthest || ended))
     ) return empty(400);
+    if (kind === "visit" && (data.landing != null || data.referral != null)) {
+      if (
+        ![
+          "Home",
+          "Film",
+          "Hypothesis",
+          "Blog",
+          "Essay",
+          "Book",
+          "Author",
+          "Other",
+        ]
+          .includes(data.landing) ||
+        !["Direct or unknown", "AI assistant", "Search", "Other referral"]
+          .includes(data.referral)
+      ) return empty(400);
+      await rpc("scarlet_visit", {
+        p_id: id,
+        p_browser: browser,
+        p_landing: data.landing,
+        p_referral: data.referral,
+      });
+      return empty(204);
+    }
     await rpc("scarlet_record", {
       p_id: id,
       p_browser: browser,

@@ -4,3 +4,5 @@
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex, nofollow
+/admin/*
+  X-Robots-Tag: noindex, nofollow

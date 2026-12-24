@@ -39,7 +39,7 @@
     }
     get(id).replaceChildren(rows.length ? t : node('p',empty));
   }
-  function render({visit,play,film,recent,daily}) {
+  function render({visit,play,film,recent,daily,entries=[]}) {
     const total = play?.total || 0;
     get('totals').replaceChildren(card(visit || {},false),card(play || {},true));
     get('depth').textContent = total ? film.average_seconds+'s watched per play on average · '+pct(film.average_seconds,92)+' of the film' : 'Viewing depth will appear after the first play.';
@@ -53,6 +53,7 @@
       bar.append(node('div',label),meter,node('b',fmt(n)),node('span',pct(n,total)));
       get('coverage').append(bar);
     }
+    table('entries',['Starting page','Source','Visits'],entries.map(e=>[e.landing,e.referral,fmt(e.visits)]),'No referral data for this period.');
     table('recent',['Started','Play','Watched','Furthest'],recent.map(r=>[
       r.moment,r.repeated?'Repeat':'First',r.finished?'Finished':clock(r.watched/10)+' · '+pct(r.watched,920),clock(r.furthest/10)
     ]),'No plays in this period.');
